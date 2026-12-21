@@ -18,7 +18,7 @@
       const height = this.fittingHeight(1);
       const rect = new Rectangle(10, 10, width, height);
       super.initialize(rect);
-      this.opacity = 245; // solid agar teks hitam Skor terbaca jelas di atas map
+      this.opacity = 255; // solid penuh agar teks hitam Skor tidak tembus map
       this.refresh();
     }
 
@@ -382,7 +382,7 @@
   };
 
   Window_Base.prototype.updateBackOpacity = function() {
-    this.backOpacity = 245;
+    this.backOpacity = 255;
   };
 
   const _Window_Base_resetFontSettings = Window_Base.prototype.resetFontSettings;
