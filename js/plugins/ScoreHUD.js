@@ -240,7 +240,7 @@
   // Sinkronisasi nama pemain dari localStorage (vc_username) ke Actor 1
   function syncPlayerName() {
     try {
-      const savedName = localStorage.getItem("vc_username");
+      const savedName = (localStorage.getItem("vc_username") || "").trim();
       if (savedName && typeof $gameActors !== "undefined" && $gameActors.actor(1)) {
         if ($gameActors.actor(1).name() !== savedName) {
           $gameActors.actor(1).setName(savedName);

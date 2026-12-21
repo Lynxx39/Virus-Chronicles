@@ -342,19 +342,45 @@ function renderXVpedition() {
     });
 
     if (filtered.length === 0) {
-        listContainer.innerHTML = `<div class="xv-empty">🔍 Tidak ada istilah yang cocok dengan pencarian "<strong>${searchVal}</strong>".</div>`;
+        const empty = document.createElement("div");
+        empty.className = "xv-empty";
+        empty.appendChild(document.createTextNode('🔍 Tidak ada istilah yang cocok dengan pencarian "'));
+        const strong = document.createElement("strong");
+        strong.textContent = searchVal;
+        empty.appendChild(strong);
+        empty.appendChild(document.createTextNode('".'));
+        listContainer.replaceChildren(empty);
         return;
     }
 
-    listContainer.innerHTML = filtered.map(item => `
-        <div class="term-card">
-            <div class="term-header">
-                <h3 class="term-title">${item.term}</h3>
-                <span class="term-tag">${item.catLabel}</span>
-            </div>
-            <p class="term-desc">${item.desc}</p>
-        </div>
-    `).join('');
+    const fragment = document.createDocumentFragment();
+    for (const item of filtered) {
+        const card = document.createElement("div");
+        card.className = "term-card";
+
+        const header = document.createElement("div");
+        header.className = "term-header";
+
+        const title = document.createElement("h3");
+        title.className = "term-title";
+        title.textContent = item.term;
+
+        const tag = document.createElement("span");
+        tag.className = "term-tag";
+        tag.textContent = item.catLabel;
+
+        header.appendChild(title);
+        header.appendChild(tag);
+
+        const desc = document.createElement("p");
+        desc.className = "term-desc";
+        desc.textContent = item.desc;
+
+        card.appendChild(header);
+        card.appendChild(desc);
+        fragment.appendChild(card);
+    }
+    listContainer.replaceChildren(fragment);
 }
 
 // Check if player is actively in gameplay (In-game Glosarium icon disabled)

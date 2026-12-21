@@ -1021,6 +1021,7 @@ Graphics._createPixiApp = function() {
         this._app.ticker.remove(this._app.render, this._app);
         this._app.ticker.add(this._onTick, this);
     } catch (e) {
+        console.error("[Graphics] Failed to create PIXI.Application:", e);
         this._app = null;
     }
 };
@@ -1038,6 +1039,7 @@ Graphics._createEffekseerContext = function() {
                 this._effekseer.init(this._app.renderer.gl);
             }
         } catch (e) {
+            console.error("[Graphics] Failed to initialize Effekseer context:", e);
             this._app = null;
         }
     }
