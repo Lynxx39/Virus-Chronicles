@@ -14,11 +14,11 @@
   // Membuat jendela skor
   class Window_ScoreHUD extends Window_Base {
     initialize() {
-      const width = 200;
+      const width = 220;
       const height = this.fittingHeight(1);
       const rect = new Rectangle(10, 10, width, height);
       super.initialize(rect);
-      this.opacity = 160; // transparansi
+      this.opacity = 255; // solid pekat agar teks Skor sangat jelas
       this.refresh();
     }
 
@@ -261,6 +261,197 @@
   Scene_Load.prototype.onLoadSuccess = function() {
     _Scene_Load_onLoadSuccess.call(this);
     syncPlayerName();
+  };
+
+  // ==========================================
+  // TEMA AKSESIBILITAS KONTRAS TINGGI (WCAG AAA)
+  // Kotak gelap pekat #101826 + teks putih BOLD 22px
+  // ==========================================
+  let _hcBackBitmap = null;
+  let _hcFrameBitmap = null;
+  let _hcCursorBitmap = null;
+
+  function getHcBackBitmap() {
+    if (!_hcBackBitmap) {
+      const bmp = new Bitmap(96, 96);
+      const ctx = bmp.context;
+      ctx.fillStyle = "#101826";
+      ctx.fillRect(0, 0, 96, 96);
+      bmp._baseTexture.update();
+      _hcBackBitmap = bmp;
+    }
+    return _hcBackBitmap;
+  }
+
+  function getHcFrameBitmap() {
+    if (!_hcFrameBitmap) {
+      const bmp = new Bitmap(96, 96);
+      const ctx = bmp.context;
+      const r = 10;
+      const drawRoundRect = (x, y, w, h, rad) => {
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      };
+      drawRoundRect(2, 2, 92, 92, r);
+      ctx.strokeStyle = "#f5b942";
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+      drawRoundRect(5.5, 5.5, 85, 85, 7);
+      ctx.strokeStyle = "#7a5210";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      bmp._baseTexture.update();
+      _hcFrameBitmap = bmp;
+    }
+    return _hcFrameBitmap;
+  }
+
+  function getHcCursorBitmap() {
+    if (!_hcCursorBitmap) {
+      const bmp = new Bitmap(48, 48);
+      const ctx = bmp.context;
+      const grad = ctx.createLinearGradient(0, 0, 0, 48);
+      grad.addColorStop(0, "#1e66b8");
+      grad.addColorStop(1, "#13447c");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 48, 48);
+      ctx.strokeStyle = "#ffd269";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(1.25, 1.25, 45.5, 45.5);
+      bmp._baseTexture.update();
+      _hcCursorBitmap = bmp;
+    }
+    return _hcCursorBitmap;
+  }
+
+  const _HC_TEXT_COLORS = {
+    0: "#ffffff",  // putih bersih (kontras 17.8:1 di atas #101826)
+    3: "#5cf28c",  // hijau terang terbaca (Map013 \c[3])
+    4: "#7ad1ff",  // biru langit terang terbaca (Map013 \c[4])
+    16: "#ffd978", // systemColor emas hangat
+    17: "#ffb347", // crisisColor oranye terang
+    18: "#ff6b6b"  // deathColor merah terang
+  };
+
+  const _ColorManager_textColor = ColorManager.textColor;
+  ColorManager.textColor = function(n) {
+    if (Object.prototype.hasOwnProperty.call(_HC_TEXT_COLORS, n)) {
+      return _HC_TEXT_COLORS[n];
+    }
+    return _ColorManager_textColor.call(this, n);
+  };
+
+  ColorManager.normalColor = function() {
+    return "#ffffff";
+  };
+
+  ColorManager.outlineColor = function() {
+    return "rgba(0, 0, 0, 0)";
+  };
+
+  ColorManager.dimColor1 = function() {
+    return "rgba(16, 24, 38, 0.94)";
+  };
+
+  ColorManager.dimColor2 = function() {
+    return "rgba(16, 24, 38, 0)";
+  };
+
+  ColorManager.itemBackColor1 = function() {
+    return "rgba(255, 255, 255, 0.06)";
+  };
+
+  ColorManager.itemBackColor2 = function() {
+    return "rgba(255, 255, 255, 0.02)";
+  };
+
+  Game_System.prototype.mainFontFace = function() {
+    return '"Trebuchet MS", "Segoe UI", Arial, rmmz-mainfont, sans-serif';
+  };
+
+  Game_System.prototype.mainFontSize = function() {
+    return 22;
+  };
+
+  Window_Base.prototype.updateBackOpacity = function() {
+    this.backOpacity = 255;
+  };
+
+  const _Window_Base_resetFontSettings = Window_Base.prototype.resetFontSettings;
+  Window_Base.prototype.resetFontSettings = function() {
+    _Window_Base_resetFontSettings.call(this);
+    if (this.contents) {
+      this.contents.fontBold = true;
+      this.contents.outlineWidth = 0;
+    }
+  };
+
+  const _Scene_Title_drawGameTitle = Scene_Title.prototype.drawGameTitle;
+  Scene_Title.prototype.drawGameTitle = function() {
+    if (this._gameTitleSprite && this._gameTitleSprite.bitmap) {
+      this._gameTitleSprite.bitmap.textColor = "#ffffff";
+      this._gameTitleSprite.bitmap.fontBold = true;
+    }
+    _Scene_Title_drawGameTitle.call(this);
+  };
+
+  Sprite_Gauge.prototype.valueOutlineColor = function() {
+    return "rgba(0, 0, 0, 0)";
+  };
+  Sprite_Gauge.prototype.valueOutlineWidth = function() {
+    return 0;
+  };
+
+  const _Window_refreshBack = Window.prototype._refreshBack;
+  Window.prototype._refreshBack = function() {
+    const m = this._margin;
+    const w = Math.max(0, this._width - m * 2);
+    const h = Math.max(0, this._height - m * 2);
+    if (w <= 0 || h <= 0 || typeof Bitmap === "undefined") {
+      _Window_refreshBack.call(this);
+      return;
+    }
+    const bmp = getHcBackBitmap();
+    const sprite = this._backSprite;
+    const tilingSprite = sprite.children[0];
+    sprite.bitmap = bmp;
+    sprite.setFrame(0, 0, 96, 96);
+    sprite.move(m, m);
+    sprite.scale.x = w / 96;
+    sprite.scale.y = h / 96;
+    tilingSprite.visible = false;
+    sprite.setColorTone([0, 0, 0, 0]);
+  };
+
+  Window.prototype._refreshFrame = function() {
+    const drect = { x: 0, y: 0, width: this._width, height: this._height };
+    const srect = { x: 0, y: 0, width: 96, height: 96 };
+    const m = 24;
+    const bmp = getHcFrameBitmap();
+    for (const child of this._frameSprite.children) {
+      child.bitmap = bmp;
+    }
+    this._setRectPartsGeometry(this._frameSprite, srect, drect, m);
+  };
+
+  Window.prototype._refreshCursor = function() {
+    const drect = this._cursorRect.clone();
+    const srect = { x: 0, y: 0, width: 48, height: 48 };
+    const m = 4;
+    const bmp = getHcCursorBitmap();
+    for (const child of this._cursorSprite.children) {
+      child.bitmap = bmp;
+    }
+    this._setRectPartsGeometry(this._cursorSprite, srect, drect, m);
   };
 
   // Integrasikan pembuatan D-pad ke Scene_Map

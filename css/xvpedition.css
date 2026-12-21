@@ -222,7 +222,7 @@
 }
 
 .term-card {
-    background: rgba(0, 0, 0, 0.32);
+    background: rgba(28, 12, 4, 0.9);
     border: 2px solid #ffe45c;
     border-radius: 12px;
     padding: 12px 14px;
@@ -235,7 +235,7 @@
 .term-card:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-    background: rgba(0, 0, 0, 0.45);
+    background: rgba(20, 8, 2, 0.95);
 }
 
 .term-header {
@@ -265,6 +265,7 @@
 
 .term-desc {
     font-size: 15px;
+    font-weight: 600;
     line-height: 1.6;
     color: #ffffff;
     margin: 0;
@@ -296,7 +297,7 @@
 }
 
 .ref-card {
-    background: rgba(0, 0, 0, 0.4);
+    background: rgba(28, 12, 4, 0.92);
     border: 3px solid #ffe45c;
     border-radius: 16px;
     overflow: hidden;
@@ -391,7 +392,8 @@
 .ref-card-desc {
     margin: 0;
     font-size: 15px;
-    color: #f0f0f0;
+    font-weight: 600;
+    color: #ffffff;
     line-height: 1.55;
     flex: 1;
 }
